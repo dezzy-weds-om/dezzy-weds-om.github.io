@@ -76,10 +76,10 @@ button{font:inherit; color:inherit; background:none; border:0; cursor:pointer}
 .kick{font:500 12px/1.4 Marcellus, serif; letter-spacing:.42em; text-transform:uppercase; color:var(--gold-d)}
 .deva{font-family:"Tiro Devanagari Hindi", serif; letter-spacing:.08em; color:var(--gold-d); font-size:15px}
 .script{font-family:"Pinyon Script", cursive; font-weight:400; line-height:1.15}
-.gold{
-  background:var(--gold-grad); background-size:220% 100%;
-  -webkit-background-clip:text; background-clip:text; color:transparent;
-  animation:shimmer 7s linear infinite;
+.gold{color:var(--gold-d)}
+.gold .write, .gold .d, .gold .o{
+  background:var(--gold-grad); background-size:160% 100%; background-position:30% 0;
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent;
 }
 @keyframes shimmer{0%{background-position:0% 0}100%{background-position:220% 0}}
 .write{display:inline-block; padding:.08em .35em .18em; margin:0 -.35em}
@@ -90,9 +90,8 @@ button{font:inherit; color:inherit; background:none; border:0; cursor:pointer}
 .pill{
   display:inline-flex; align-items:center; gap:9px; padding:12px 22px; border-radius:999px;
   font:500 12.5px/1 Marcellus, serif; letter-spacing:.2em; text-transform:uppercase; text-decoration:none;
-  color:var(--olive-d); border:1px solid rgba(185,138,58,.7); background:rgba(255,249,236,.6);
-  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
-  transition:background .5s var(--ease), color .5s var(--ease), border-color .5s;
+  color:var(--olive-d); border:1px solid rgba(185,138,58,.7); background:rgba(255,249,236,.85);
+    transition:background .5s var(--ease), color .5s var(--ease), border-color .5s;
   position:relative; overflow:hidden; isolation:isolate;
 }
 .pill::before{content:""; position:absolute; inset:0; z-index:-1; background:var(--olive); transform:translateY(101%); transition:transform .55s var(--ease)}
@@ -701,8 +700,11 @@ function petal(x,y,isBurst){
 }
 function burst(x,y,n){ if(reduce) return; for(var i=0;i<(n||26);i++) petal(x,y,true); }
 var ambient=false;
+var drawn=false;
 (function loop(){
-  ctx.clearRect(0,0,W,H);
+  requestAnimationFrame(loop);
+  if(!petals.length && !(ambient && !reduce)){ if(drawn){ ctx.clearRect(0,0,W,H); drawn=false; } return; }
+  ctx.clearRect(0,0,W,H); drawn=true;
   if(ambient && !reduce && petals.length<22 && Math.random()<0.02) petal(Math.random()*W,-10,false);
   for(var i=petals.length-1;i>=0;i--){
     var p=petals[i]; p.t++;
@@ -714,7 +716,6 @@ var ambient=false;
     ctx.beginPath(); ctx.moveTo(0,-p.r); ctx.quadraticCurveTo(p.r*.9,0,0,p.r); ctx.quadraticCurveTo(-p.r*.9,0,0,-p.r); ctx.fill();
     ctx.restore();
   }
-  requestAnimationFrame(loop);
 })();
 addEventListener('pointerdown', function(e){
   if(e.target.closest('a,button,.swing') || document.body.classList.contains('hold')) return;
@@ -833,7 +834,7 @@ G.ticker.add(progress);
 G.set('#toran img',{yPercent:-105});
 G.set('.bells .swing',{yPercent:-110});
 G.set('.hn-in',{opacity:0, y:24});
-G.set('#hNames .write',{clipPath:'inset(0 100% 0 0)', filter:'blur(6px)'});
+G.set('#hNames .write',{clipPath:'inset(0 100% 0 0)'});
 G.set('.arch-in',{opacity:0, scale:.9, y:40});
 G.set('.arch .o1, .arch .o2',{strokeDasharray:1, strokeDashoffset:1});
 G.set('.arch .rays',{opacity:0, scale:.6});
@@ -853,7 +854,7 @@ function heroIn(){
    .to('.bells .swing',{yPercent:0,duration:1.8,ease:'elastic.out(1,.5)',stagger:.12},'<.1')
    .to('#hFloraL img, #hFloraR img',{xPercent:0,opacity:1,duration:2,ease:'expo.out'},'<.1')
    .to('.hn-in',{opacity:1,y:0,duration:1.2,ease:'power3.out'},'<.2')
-   .to('#hNames .write',{clipPath:'inset(0 0% 0 0)',filter:'blur(0px)',duration:2.2,ease:'power2.inOut'},'<.15')
+   .to('#hNames .write',{clipPath:'inset(0 -10% 0 -10%)',duration:2.2,ease:'power2.inOut'},'<.15')
    .to('.hd-in',{opacity:1,y:0,duration:1,ease:'power3.out'},'-=1.2')
    .to('#cue',{opacity:1,duration:1},'-=.6');
   return t;
@@ -911,6 +912,7 @@ document.fonts.ready.then(function(){
       if(p>.05 && !rang){ rang=true; chime(1046); setTimeout(function(){ chime(1318); },200); setTimeout(function(){ chime(1568); },420);
         burst(GA.x+GA.w/2, GA.y+GA.h*.55, 70); }
       if(p<.01) rang=false;
+      var gone=p>=.999; if(gone!==gate._gone){ gate._gone=gone; gate.style.display=gone?'none':''; }
     }}});
   heroTl.paused(false);
   master.add(gateTl,0).add(heroTl,'+=.35');
@@ -939,9 +941,9 @@ document.fonts.ready.then(function(){
   });
 
   // generic reveals
-  G.set('[data-rv]',{opacity:0, y:34, filter:'blur(6px)'});
+  G.set('[data-rv]',{opacity:0, y:34});
   ST.batch('[data-rv]',{start:'top 90%', once:true, onEnter:function(b){
-    G.to(b,{opacity:1, y:0, filter:'blur(0px)', duration:1.3, ease:'expo.out', stagger:.12});
+    G.to(b,{opacity:1, y:0, duration:1.3, ease:'expo.out', stagger:.12, clearProps:'transform'});
   }});
 
   // line-by-line and letter-by-letter text
@@ -958,7 +960,7 @@ document.fonts.ready.then(function(){
 
   // names write themselves in (left → right)
   $$('.inv .write, .fin .write').forEach(function(el){
-    G.fromTo(el,{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)', duration:2.2, ease:'power2.inOut', scrollTrigger:{trigger:el, start:'top 85%', once:true}});
+    G.fromTo(el,{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 -10% 0 -10%)', duration:2.2, ease:'power2.inOut', clearProps:'clipPath', scrollTrigger:{trigger:el, start:'top 85%', once:true}});
   });
 
   // mandala turns slowly as the invitation passes
