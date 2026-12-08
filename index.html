@@ -107,19 +107,20 @@ button{font:inherit; color:inherit; background:none; border:0; cursor:pointer}
 .joint .lotus{margin:6px 0; flex:none}
 
 /* ---------- the gate ---------- */
-#gate{position:fixed; inset:0; z-index:100; cursor:pointer; -webkit-tap-highlight-color:transparent}
-#gateSvg{position:absolute; inset:0; width:100%; height:100%}
+#gate{position:fixed; inset:0; z-index:100; cursor:pointer; -webkit-tap-highlight-color:transparent; will-change:transform,opacity; contain:strict}
+#gateSvg{position:absolute; inset:0; width:100%; height:100%; z-index:2; pointer-events:none}
 .g-toran{position:absolute; top:-2px; left:50%; width:min(78vw, 470px); translate:-50% 0; z-index:4; pointer-events:none}
 .g-toran img{width:100%; transform-origin:50% 0; animation:sway 7s ease-in-out infinite}
-.g-doors{position:absolute; clip-path:url(#archClip); perspective:1500px; perspective-origin:50% 45%}
-.g-light{position:absolute; inset:0; opacity:0;
+.g-doors{position:absolute; z-index:1; perspective:1500px; perspective-origin:50% 45%}
+.g-light{position:absolute; inset:0; opacity:0; will-change:opacity;
   background:radial-gradient(60% 45% at 50% 55%, rgba(255,236,190,.95), rgba(255,214,140,.45) 45%, rgba(255,214,140,0) 75%)}
 .g-rays{position:absolute; left:50%; top:55%; width:240%; aspect-ratio:1; translate:-50% -50%; opacity:0;
   background:repeating-conic-gradient(from 0deg, rgba(255,226,160,.38) 0 4deg, transparent 4deg 13deg);
   -webkit-mask:radial-gradient(circle, #000 8%, transparent 52%); mask:radial-gradient(circle, #000 8%, transparent 52%);
-  animation:spin 40s linear infinite}
+  will-change:transform,opacity; animation:spin 40s linear infinite}
+@media (pointer:coarse){ .g-rays{animation:none} }
 @keyframes spin{to{rotate:360deg}}
-.leaf{position:absolute; top:0; bottom:0; width:50%; will-change:transform;
+.leaf{position:absolute; top:0; bottom:0; width:50%; will-change:transform; backface-visibility:hidden; -webkit-backface-visibility:hidden;
   background:
     repeating-linear-gradient(90deg, rgba(255,255,255,.022) 0 1px, transparent 1px 6px),
     radial-gradient(120% 60% at 50% 40%, rgba(120,130,40,.35), transparent 70%),
@@ -154,7 +155,7 @@ button{font:inherit; color:inherit; background:none; border:0; cursor:pointer}
 .knock::before{content:""; position:absolute; left:50%; top:-12px; width:14px; height:18px; translate:-50% 0; border-radius:50% 50% 40% 40%;
   background:radial-gradient(circle at 40% 35%, #F6DC98, #B58A3A 60%, #6E4B12); box-shadow:0 2px 4px rgba(0,0,0,.4)}
 .leaf.l .knock{right:10%} .leaf.r .knock{left:10%}
-.leaf .shade{position:absolute; inset:0; background:#000; opacity:0; pointer-events:none}
+.leaf .shade{position:absolute; inset:0; background:#000; opacity:0; pointer-events:none; will-change:opacity}
 /* CSS-only swing, used if the animation scripts ever fail to run */
 #gate.open .leaf{transition:transform 3s cubic-bezier(.65,0,.35,1)}
 #gate.open .leaf.l{transform:rotateY(104deg)} #gate.open .leaf.r{transform:rotateY(-104deg)}
@@ -201,7 +202,7 @@ button{font:inherit; color:inherit; background:none; border:0; cursor:pointer}
   animation:spin 60s linear infinite}
 .arch svg.outline{position:absolute; inset:0; width:100%; height:100%; overflow:visible}
 .arch svg.outline path{fill:none}
-.arch .deity{position:absolute; left:0; right:0; margin:0 auto; bottom:3%; height:76%; max-width:84%; object-fit:contain; filter:drop-shadow(0 18px 24px rgba(70,50,10,.25))}
+.arch .deity{will-change:transform; position:absolute; left:0; right:0; margin:0 auto; bottom:3%; height:76%; max-width:84%; object-fit:contain; filter:drop-shadow(0 18px 24px rgba(70,50,10,.25))}
 .hero-date{margin-top:2.4svh; font:400 clamp(14px,3.6vw,18px)/1 Marcellus,serif; letter-spacing:.36em; color:var(--olive)}
 .hd-in{display:flex; align-items:center; gap:14px}
 .hd-in i{width:34px; height:1px; background:var(--gold)}
@@ -254,7 +255,7 @@ button{font:inherit; color:inherit; background:none; border:0; cursor:pointer}
 .ev-art svg.outline{position:absolute; inset:0; width:100%; height:100%; overflow:visible}
 .ev-art svg.outline path{fill:none}
 .ev-art .pic{position:absolute; left:8%; right:8%; bottom:7%; height:72%; display:flex; align-items:flex-end; justify-content:center}
-.ev-art .pic img{max-height:100%; width:auto; filter:drop-shadow(0 14px 18px rgba(70,50,10,.22))}
+.ev-art .pic img{will-change:transform; max-height:100%; width:auto; filter:drop-shadow(0 14px 18px rgba(70,50,10,.22))}
 .ev-body{text-align:center; display:flex; flex-direction:column; align-items:center}
 .ev-no{font:400 13px/1 Marcellus,serif; letter-spacing:.4em; color:var(--gold-d)}
 .ev-body h3{font:400 clamp(34px,7.4vw,54px)/1.1 Marcellus,serif; letter-spacing:.14em; text-transform:uppercase; color:var(--olive); margin:12px 0 18px}
@@ -698,7 +699,7 @@ function petal(x,y,isBurst){
   petals.push({x:x,y:y,vx:isBurst?Math.cos(a)*sp:(Math.random()-.5)*.4,vy:isBurst?Math.sin(a)*sp-2:.5+Math.random()*.6,
     r:2.6+Math.random()*3.4,rot:Math.random()*6.3,vr:(Math.random()-.5)*.14,flip:Math.random()*6.3,c:cols[(Math.random()*cols.length)|0],t:0});
 }
-function burst(x,y,n){ if(reduce) return; for(var i=0;i<(n||26);i++) petal(x,y,true); }
+function burst(x,y,n){ if(reduce) return; n=n||26; if(!fine) n=Math.ceil(n*.45); for(var i=0;i<n;i++) petal(x,y,true); }
 var ambient=false;
 var drawn=false;
 (function loop(){
@@ -762,7 +763,8 @@ function layoutGate(){
   gSeal.style.left=(x+w/2)+'px'; gSeal.style.top=(y+h*.55)+'px';
   gHint.style.top=(y+h+Math.min(26, (Hd-y-h)*.18))+'px';
 }
-layoutGate(); addEventListener('resize', layoutGate);
+layoutGate(); var lgW=innerWidth, lgH=innerHeight;
+addEventListener('resize', function(){ if(innerWidth===lgW && Math.abs(innerHeight-lgH)<160) return; lgW=innerWidth; lgH=innerHeight; layoutGate(); });
 
 /* ---------- loading progress ---------- */
 var gPct=$('#gPct'), gRing=$('#gRing'), gTap=$('#gTap');
@@ -784,6 +786,7 @@ if(!G || !ST){
 }
 
 G.registerPlugin(ST);
+ST.config({ignoreMobileResize:true});
 if(window.SplitText) G.registerPlugin(window.SplitText);
 
 /* smooth scroll */
